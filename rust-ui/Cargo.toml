@@ -11,6 +11,7 @@ crate-type = ["cdylib"]
 android-activity = { version = "0.6", features = ["native-activity"] }
 eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow", "android-native-activity"] }
 engine = { package = "engine", path = "../rust" }
+log = "0.4"
 
 [profile.release]
 opt-level = 3
