@@ -2,7 +2,7 @@ name: Android Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/rust-native-ui"]
   pull_request:
   workflow_dispatch:
 
@@ -28,27 +28,35 @@ jobs:
         with:
           tool: cargo-ndk
 
-      - name: Build Rust engine (libengine.so untuk 3 arsitektur)
-        working-directory: rust
+      - name: Install Android SDK components
         run: |
-          export ANDROID_NDK_HOME=$(ls -d "$ANDROID_HOME"/ndk/* | head -n 1)
-          export NDK_HOME="$ANDROID_NDK_HOME"
-          echo "NDK: $ANDROID_NDK_HOME"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_NDK_HOME=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -n 1)" >> "$GITHUB_ENV"
+
+      - name: Test procedural Rust image engine
+        run: cargo test --manifest-path rust/Cargo.toml
+
+      - name: Build full Rust Android application
+        working-directory: rust-ui
+        run: |
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../app/src/main/jniLibs build --release
 
-      - name: Build APK
+      - name: Build APK (NativeActivity, no Kotlin UI)
         run: ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK exists
+        run: test -s app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AvatarStudio-debug-apk
+          name: AvatarStudio-Rust-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Create release (hanya di main)
+      - name: Create release (only on main)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: AvatarStudio v0.1.${{ github.run_number }}
+          tag_name: v0.2.${{ github.run_number }}
+          name: AvatarStudio Rust v0.2.${{ github.run_number }}
           files: app/build/outputs/apk/debug/app-debug.apk
