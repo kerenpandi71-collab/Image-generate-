@@ -1,0 +1,65 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(160deg, #1b1b2f 0%, #2d2d4e 60%, #3a2d5e 100%);
+  min-height: 100vh;
+  color: #f0eefc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 14px 40px;
+}
+
+h1 { font-size: 1.5rem; margin-bottom: 6px; text-align: center; }
+.sub { color: #b9b4d8; font-size: .9rem; text-align: center; margin-bottom: 18px; }
+
+.card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px;
+  padding: 18px;
+  width: 100%;
+  max-width: 420px;
+  backdrop-filter: blur(6px);
+}
+
+#stage {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #23233c;
+  box-shadow: 0 6px 24px rgba(0,0,0,.35);
+}
+#stage svg { display: block; width: 100%; height: auto; }
+
+.caption { text-align: center; font-size: .82rem; color: #b9b4d8; margin: 10px 0 4px; min-height: 1.1em; }
+
+.controls { margin-top: 8px; }
+.row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.label { text-align: center; font-size: .75rem; color: #8f89b8; margin-top: 10px; }
+
+button {
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.08);
+  color: #f0eefc;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: transform .08s ease, background .15s ease;
+  touch-action: manipulation;
+}
+button:active { transform: scale(.96); }
+button.primary { background: linear-gradient(135deg, #ff5d8f, #c77dff); border: none; font-weight: 600; }
+.mode.active { background: rgba(255,255,255,.28); border-color: #fff; }
+
+.swatch {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid rgba(255,255,255,.35);
+}
+.swatch.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.swatch.random { font-size: .8rem; background: #3a3a5c; }
+
+footer { margin-top: 22px; font-size: .75rem; color: #8f89b8; text-align: center; }
