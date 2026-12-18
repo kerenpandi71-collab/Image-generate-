@@ -449,11 +449,17 @@ fn hair_style(style: &str, hc: Col) -> Hair {
 // ---------- mata & muka ----------
 
 fn open_eye(cv: &mut Canvas, ctx: &Ctx, cx: f32, iris: Col) {
-    fill_ellipse_l(cv, ctx, cx, 222.0, 21.0, 27.0, 0xFFFF_FFFF);
-    fill_ellipse_l(cv, ctx, cx, 226.0, 15.0, 15.0, iris);
-    fill_ellipse_l(cv, ctx, cx, 228.0, 7.0, 7.0, 0xFF22_222E);
-    fill_ellipse_l(cv, ctx, cx - 6.0, 214.0, 5.0, 5.0, 0xFFFF_FFFF);
-    fill_ellipse_l(cv, ctx, cx + 7.0, 237.0, 3.0, 3.0, 0xD9FF_FFFF);
+    // Mata anime berlapis: sclera, iris besar, pupil, gradasi bawah dan catchlight.
+    fill_ellipse_l(cv, ctx, cx, 222.0, 24.0, 31.0, 0xFFFF_FFFF);
+    fill_ellipse_l(cv, ctx, cx, 227.0, 18.0, 22.0, shade(iris, -0.16));
+    fill_ellipse_l(cv, ctx, cx, 231.0, 14.0, 15.0, iris);
+    fill_ellipse_l(cv, ctx, cx, 236.0, 10.0, 8.0, shade(iris, 0.30));
+    fill_ellipse_l(cv, ctx, cx, 230.0, 7.5, 10.0, 0xFF171827);
+    fill_ellipse_l(cv, ctx, cx - 7.0, 215.0, 7.0, 8.0, 0xFFFF_FFFF);
+    fill_ellipse_l(cv, ctx, cx + 7.0, 238.0, 3.8, 4.5, 0xE6FF_FFFF);
+    fill_ellipse_l(cv, ctx, cx - 12.0, 231.0, 2.2, 2.2, 0xFFFF_FFFF);
+    stroke_l(cv, ctx, &quad((cx - 23.0, 215.0), (cx, 190.0), (cx + 23.0, 215.0), 18), 2.7, 0xFF292536);
+    stroke_l(cv, ctx, &quad((cx - 18.0, 245.0), (cx, 252.0), (cx + 18.0, 245.0), 12), 1.0, 0x88734B5A);
 }
 
 fn eyes(cv: &mut Canvas, ctx: &Ctx, style: &str, iris: Col, lashes: bool) {
@@ -828,15 +834,29 @@ pub fn render(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_in: i64)
     stroke_l(&mut cv, &ctx, &quad((140.0, 186.0), (158.0, 176.0), (176.0, 184.0), 12), 2.0, brow);
     stroke_l(&mut cv, &ctx, &quad((224.0, 184.0), (242.0, 176.0), (260.0, 186.0), 12), 2.0, brow);
 
-    eyes(&mut cv, &ctx, eye_style, iris, gender == "cewek");
-    fill_ellipse_l(&mut cv, &ctx, 136.0, 248.0, 13.0, 7.0, 0x80FF_9EB5);
-    fill_ellipse_l(&mut cv, &ctx, 264.0, 248.0, 13.0, 7.0, 0x80FF_9EB5);
+    // Bayangan lembut di pipi dan garis mata ala ilustrasi anime.
+    fill_ellipse_l(&mut cv, &ctx, 137.0, 250.0, 16.0, 8.0, 0x55FF_789F);
+    fill_ellipse_l(&mut cv, &ctx, 263.0, 250.0, 16.0, 8.0, 0x55FF_789F);
+    eyes(&mut cv, &ctx, eye_style, iris, true);
+    stroke_l(&mut cv, &ctx, &[(184.0, 228.0), (192.0, 226.0)], 1.0, shade(skin, -0.22));
+    stroke_l(&mut cv, &ctx, &[(208.0, 226.0), (216.0, 228.0)], 1.0, shade(skin, -0.22));
     mouth(&mut cv, &ctx, mouth_style);
 
     // rambut depan
     for (pts, c) in &hair.front {
         fill_poly_l(&mut cv, &ctx, pts, *c);
     }
+    // Helai rambut dan highlight tipis memberi kesan ilustrasi berlapis.
+    let hair_hi = shade(hc, 0.42);
+    let hair_mid = shade(hc, 0.18);
+    for (x, bend, end) in [
+        (132.0, 118.0, 168.0), (154.0, 126.0, 188.0),
+        (178.0, 132.0, 198.0), (218.0, 128.0, 196.0),
+        (244.0, 124.0, 178.0), (266.0, 132.0, 166.0),
+    ] {
+        stroke_l(&mut cv, &ctx, &quad((x, 112.0), (bend, 142.0), (end, 176.0), 18), 2.2, hair_hi);
+    }
+    stroke_l(&mut cv, &ctx, &quad((142.0, 102.0), (198.0, 90.0), (252.0, 104.0), 20), 3.0, hair_mid);
     if hair_id == "undercut" {
         stroke_l(&mut cv, &ctx, &quad((126.0, 120.0), (170.0, 92.0), (240.0, 100.0), 16), 3.0, shade(hc, 0.22));
     }
