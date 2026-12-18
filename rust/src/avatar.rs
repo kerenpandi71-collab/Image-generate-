@@ -711,8 +711,10 @@ pub fn render(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_in: i64)
     let boy_pool = ["spiky", "messy", "undercut", "bob"];
     let hair_id = if gender == "cewek" { *rng.pick(&girl_pool) } else { *rng.pick(&boy_pool) };
     let hair = hair_style(hair_id, hc);
+    // Utamakan mata terbuka bergaya anime; ekspresi mata tertutup tidak lagi
+    // mendominasi hasil acak sehingga detail iris selalu terlihat.
     let eye_style = {
-        let pool = ["normal", "normal", "normal", "happy", "wink", "sparkle"];
+        let pool = ["normal", "normal", "normal", "normal", "normal", "normal", "sparkle", "wink"];
         *rng.pick(&pool)
     };
     let acc_pool: &[&str] = if gender == "cewek" {
