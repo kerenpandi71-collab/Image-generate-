@@ -985,8 +985,8 @@ fn render_anime_scene(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_
     stroke_l(&mut cv, &ctx, &quad((94.0, 452.0), (111.0, 433.0), (137.0, 425.0), 12), 2.0, (cloth_light & 0x00FF_FFFF) | 0xAA00_0000);
     stroke_l(&mut cv, &ctx, &quad((306.0, 452.0), (289.0, 433.0), (263.0, 425.0), 12), 2.0, (cloth_light & 0x00FF_FFFF) | 0xAA00_0000);
     if lower.contains("cyber") || lower.contains("neon") {
-        stroke_l(&mut cv, &mut Ctx { su: ctx.su, sv: ctx.sv }, &[(111.0, 465.0), (145.0, 450.0), (172.0, 450.0)], 2.4, hsl(185.0, 100.0, 0.72));
-        stroke_l(&mut cv, ctx, &[(228.0, 450.0), (260.0, 450.0), (289.0, 465.0)], 2.4, hsl(316.0, 100.0, 0.72));
+        stroke_l(&mut cv, &ctx, &[(111.0, 465.0), (145.0, 450.0), (172.0, 450.0)], 2.4, hsl(185.0, 100.0, 0.72));
+        stroke_l(&mut cv, &ctx, &[(228.0, 450.0), (260.0, 450.0), (289.0, 465.0)], 2.4, hsl(316.0, 100.0, 0.72));
     }
     fill_ellipse_l(&mut cv, &ctx, 286.0, 166.0, 5.0, 5.0, 0xFFFF_E2A9);
     let _ = gender;
