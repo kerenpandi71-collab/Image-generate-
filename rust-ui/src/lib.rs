@@ -44,18 +44,14 @@ impl AvatarStudio {
         };
 
         let size = [canvas.w, canvas.h];
-        let pixels: Vec<egui::Color32> = canvas
-            .px
-            .iter()
-            .map(|argb| {
-                egui::Color32::from_rgb(
-                    ((argb >> 16) & 0xff) as u8,
-                    ((argb >> 8) & 0xff) as u8,
-                    (argb & 0xff) as u8,
-                )
-            })
-            .collect();
-        let image = egui::ColorImage::new(size, pixels);
+        let mut rgba = Vec::with_capacity(canvas.px.len() * 4);
+        for argb in &canvas.px {
+            rgba.push(((argb >> 16) & 0xff) as u8);
+            rgba.push(((argb >> 8) & 0xff) as u8);
+            rgba.push((argb & 0xff) as u8);
+            rgba.push(((argb >> 24) & 0xff) as u8);
+        }
+        let image = egui::ColorImage::from_rgba_unmultiplied(size, &rgba);
         self.texture = Some(ctx.load_texture("generated-art", image, egui::TextureOptions::LINEAR));
         self.status = format!("Berhasil dibuat · seed {seed}");
     }
