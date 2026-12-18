@@ -37,7 +37,7 @@ jobs:
           echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
           echo "Using Android NDK: $NDK_DIR"
 
-      - name: Test procedural Rust image engine
+      - name: Test Rust anime portrait and wallpaper engine
         run: cargo test --manifest-path rust/Cargo.toml
 
       - name: Build full Rust Android application
@@ -54,7 +54,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AvatarStudio-Rust-debug-apk
+          name: AnimeIllustrationStudio-Rust-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Create release (only on main)
@@ -62,5 +62,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.2.${{ github.run_number }}
-          name: AvatarStudio Rust v0.2.${{ github.run_number }}
+          name: Anime Illustration Studio Rust v0.3.${{ github.run_number }}
           files: app/build/outputs/apk/debug/app-debug.apk
