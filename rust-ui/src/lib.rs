@@ -8,6 +8,7 @@ struct AvatarStudio {
     seed_text: String,
     texture: Option<egui::TextureHandle>,
     status: String,
+    prompt: String,
 }
 
 impl Default for AvatarStudio {
@@ -19,7 +20,8 @@ impl Default for AvatarStudio {
             wallpaper: 0,
             seed_text: "4242".to_owned(),
             texture: None,
-            status: "Pilih opsi lalu tekan Generate.".to_owned(),
+            status: "Atur tema ilustrasi lalu tekan Generate.".to_owned(),
+            prompt: "anime sakura sunset".to_owned(),
         }
     }
 }
@@ -38,7 +40,7 @@ impl AvatarStudio {
     fn render(&mut self, ctx: &egui::Context) {
         let seed = self.seed_text.trim().parse::<u64>().unwrap_or(4242);
         let canvas = if self.mode == 0 {
-            engine::avatar::render(480, 624, seed, self.gender as i64, self.hair_color)
+            engine::avatar::render_anime_prompt(480, 624, seed, self.gender as i64, self.hair_color, &self.prompt)
         } else {
             engine::wallpapers::render(480, 800, seed, self.wallpaper as i64)
         };
@@ -53,7 +55,7 @@ impl AvatarStudio {
         }
         let image = egui::ColorImage::from_rgba_unmultiplied(size, &rgba);
         self.texture = Some(ctx.load_texture("generated-art", image, egui::TextureOptions::LINEAR));
-        self.status = format!("Berhasil dibuat · seed {seed}");
+        self.status = format!("Ilustrasi selesai · seed {seed}");
     }
 }
 
@@ -63,18 +65,21 @@ impl eframe::App for AvatarStudio {
             .frame(egui::Frame::default().fill(egui::Color32::from_rgb(20, 20, 38)).inner_margin(16.0))
             .show(ctx, |ui| {
                 ui.vertical_centered(|ui| {
-                    ui.heading("Avatar Studio");
-                    ui.label("Generator gambar prosedural · 100% Rust · tanpa AI");
+                    ui.heading("Anime Illustration Studio");
+                    ui.label("Ilustrasi anime 2D prosedural · offline · 100% Rust");
                 });
                 ui.add_space(12.0);
 
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut self.mode, 0, "Avatar");
+                    ui.selectable_value(&mut self.mode, 0, "Anime Portrait");
                     ui.selectable_value(&mut self.mode, 1, "Wallpaper");
                 });
                 ui.separator();
 
                 if self.mode == 0 {
+                    ui.label("Prompt tema / suasana (diproses lokal)");
+                    ui.add(egui::TextEdit::singleline(&mut self.prompt).hint_text("Contoh: anime sakura sunset, cyberpunk neon, ocean..."));
+                    ui.add_space(6.0);
                     ui.label("Karakter");
                     ui.horizontal(|ui| {
                         ui.selectable_value(&mut self.gender, 0, "Acak");
