@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1b1b2f">
+<title>🌸 Anime Avatar Generator — tanpa AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>🌸 Anime Avatar Generator</h1>
+<p class="sub">Generator avatar anime <b>tanpa AI</b> — murni matematika &amp; SVG, jalan langsung di browser</p>
+
+<div class="card">
+  <div id="stage"></div>
+  <p id="caption" class="caption"></p>
+
+  <div class="controls">
+    <div class="row modes" id="modes">
+      <button data-mode="acak" class="mode active">🎲 Acak</button>
+      <button data-mode="cewek" class="mode">👩 Cewek</button>
+      <button data-mode="cowok" class="mode">👦 Cowok</button>
+    </div>
+
+    <p class="label">Warna rambut</p>
+    <div class="row" id="swatches"></div>
+
+    <div class="row actions">
+      <button id="gen" class="primary">✨ Generate Avatar</button>
+      <button id="dl">💾 Simpan PNG</button>
+    </div>
+  </div>
+</div>
+
+<footer>Dibuat dengan HTML + JavaScript murni · tanpa AI · tanpa server · tanpa API key</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
