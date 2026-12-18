@@ -1,34 +1,33 @@
-# Avatar Studio — Rust Native
+# Anime Illustration Studio — Rust Native
 
-Generator avatar anime dan wallpaper prosedural untuk Android. **UI dan mesin gambar ditulis dengan Rust**, tanpa model AI, API key, server, atau koneksi internet.
+Generator ilustrasi anime 2D dan wallpaper prosedural untuk Android. **UI dan mesin gambar ditulis dengan Rust**, berjalan offline tanpa model AI, API key, server, atau koneksi internet.
 
 ## Implementasi
 
-- `rust/`: mesin raster 2D, RNG deterministik, avatar, dan 5 wallpaper prosedural.
-- `rust-ui/`: UI native berbasis egui/eframe, berjalan melalui Android `NativeActivity`.
-- `app/`: wadah APK Android dan manifest. Tidak ada Activity Kotlin/Java khusus yang diperlukan untuk UI.
-- `.github/workflows/android.yml`: menguji engine Rust, membangun native library untuk tiga ABI, lalu mengemas APK.
+- `rust/`: mesin raster 2D, RNG deterministik, renderer portrait anime, dan 5 wallpaper prosedural.
+- `rust-ui/`: UI native berbasis egui/eframe melalui Android `NativeActivity`.
+- `app/`: wadah APK Android dan manifest.
+- `.github/workflows/android.yml`: pengujian engine, kompilasi native library untuk tiga ABI, dan pengemasan APK.
 
-## Fitur pada UI Rust
+## Fitur yang sudah tersedia
 
-- Mode Avatar dan Wallpaper.
-- Pilihan karakter acak/cewek/cowok.
-- Pilihan warna rambut.
+- **Anime Portrait:** komposisi portrait dengan wajah berproporsi lebih ramping, mata anime berlapis, iris/pupil/catchlight, shading kulit, highlight rambut, beberapa lapisan poni, dan busana bahu/torso.
+- **Prompt tema lokal:** kata kunci seperti `sakura`, `sunset`, `cyberpunk neon`, `ocean`, `forest`, dan `night` memilih palet warna dan elemen latar secara lokal. Prompt bukan model text-to-image dan tidak dikirim ke internet.
+- Pilihan karakter acak/cewek/cowok dan warna rambut.
 - Lima wallpaper: Sunset, Ombak, Mandala, Malam Berbintang, dan Nebula.
-- Seed deterministik dan tombol seed acak.
-- Render gambar langsung di layar.
+- Seed deterministik untuk mengulang hasil dan tombol seed acak.
+- Render 2x lalu downsample untuk garis dan kontur yang lebih halus.
+- Tes otomatis untuk ukuran output, determinisme seed, dan variasi prompt.
 
 ## Build melalui GitHub Actions
 
 Workflow menjalankan:
 
-1. `cargo test --manifest-path rust/Cargo.toml` untuk pengujian mesin gambar.
+1. `cargo test --manifest-path rust/Cargo.toml`.
 2. `cargo ndk` untuk membangun `libmain.so` bagi arm64-v8a, armeabi-v7a, dan x86_64.
 3. Gradle mengemas library Rust ke APK melalui Android NativeActivity.
-4. APK diunggah sebagai artifact bernama `AvatarStudio-Rust-debug-apk`.
+4. APK diunggah sebagai artifact `AnimeIllustrationStudio-Rust-debug-apk`.
 
-## Catatan
+## Batasan saat ini
 
-NativeActivity adalah Activity bawaan Android. UI aplikasi berjalan dari Rust/egui, sedangkan Android tetap menyediakan lifecycle dan sistem operasi. Build APK harus dinyatakan berhasil oleh GitHub Actions sebelum APK dianggap siap dipasang.
-
-Fitur simpan ke galeri, bagikan, dan riwayat dari UI Kotlin sebelumnya belum dipindahkan ke UI Rust pada tahap migrasi ini.
+Generator ini adalah ilustrasi prosedural, bukan AI diffusion seperti Stable Diffusion. Prompt hanya memilih preset visual yang didukung. Fitur simpan ke galeri, bagikan, dan riwayat gambar belum tersedia di UI Rust.
