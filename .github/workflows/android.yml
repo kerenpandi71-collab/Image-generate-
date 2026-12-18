@@ -28,10 +28,14 @@ jobs:
         with:
           tool: cargo-ndk
 
-      - name: Install Android SDK components
+      - name: Configure Android NDK from hosted runner
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-          echo "ANDROID_NDK_HOME=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -n 1)" >> "$GITHUB_ENV"
+          test -n "$ANDROID_HOME"
+          NDK_DIR=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -n 1)
+          test -d "$NDK_DIR"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "Using Android NDK: $NDK_DIR"
 
       - name: Test procedural Rust image engine
         run: cargo test --manifest-path rust/Cargo.toml
