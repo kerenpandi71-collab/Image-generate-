@@ -143,7 +143,9 @@ impl eframe::App for AvatarStudio {
     }
 }
 
-fn run_app(app: android_activity::AndroidApp) {
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: android_activity::AndroidApp) {
     let options = eframe::NativeOptions {
         android_app: Some(app),
         ..Default::default()
@@ -156,20 +158,4 @@ fn run_app(app: android_activity::AndroidApp) {
     if let Err(error) = result {
         log::error!("eframe terminated: {error}");
     }
-}
-
-#[cfg(target_os = "android")]
-#[no_mangle]
-fn android_main(app: android_activity::AndroidApp) {
-    run_app(app);
-}
-
-#[cfg(not(target_os = "android"))]
-fn main() {
-    let options = eframe::NativeOptions::default();
-    let _ = eframe::run_native(
-        "Avatar Studio",
-        options,
-        Box::new(|_creation_context| Ok(Box::new(AvatarStudio::default()))),
-    );
 }
