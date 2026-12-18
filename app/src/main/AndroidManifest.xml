@@ -3,7 +3,7 @@
     <application
         android:allowBackup="false"
         android:hasCode="false"
-        android:label="Avatar Studio"
+        android:label="Anime Illustration Studio"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
