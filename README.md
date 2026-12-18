@@ -24,7 +24,7 @@ Generator ilustrasi anime 2D dan wallpaper prosedural untuk Android. **UI dan me
 Workflow menjalankan:
 
 1. `cargo test --manifest-path rust/Cargo.toml`.
-2. `cargo ndk` untuk membangun `libmain.so` bagi arm64-v8a, armeabi-v7a, dan x86_64.
+2. `cargo ndk` untuk membangun `libmain.so` untuk ABI arm64-v8a (Android ARM 64-bit).
 3. Gradle mengemas library Rust ke APK melalui Android NativeActivity.
 4. APK diunggah sebagai artifact `AnimeIllustrationStudio-Rust-debug-apk`.
 
