@@ -44,7 +44,7 @@ impl AvatarStudio {
         };
 
         let size = [canvas.w, canvas.h];
-        let pixels = canvas
+        let pixels: Vec<egui::Color32> = canvas
             .px
             .iter()
             .map(|argb| {
