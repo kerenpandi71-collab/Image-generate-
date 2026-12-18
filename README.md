@@ -1,48 +1,34 @@
-# 🎨 Avatar Studio
+# Avatar Studio — Rust Native
 
-Aplikasi **Android native** untuk menggambar avatar anime & wallpaper — **engine rendering ditulis 100% di Rust**, UI-nya Kotlin, dibangun otomatis oleh **GitHub Actions**.
+Generator avatar anime dan wallpaper prosedural untuk Android. **UI dan mesin gambar ditulis dengan Rust**, tanpa model AI, API key, server, atau koneksi internet.
 
-> Tanpa AI, tanpa server, tanpa API key. Semua gambar dihasilkan murni dari matematika (noise prosedural + rasterisator 2D yang ditulis sendiri di Rust).
+## Implementasi
 
-## Fitur
+- `rust/`: mesin raster 2D, RNG deterministik, avatar, dan 5 wallpaper prosedural.
+- `rust-ui/`: UI native berbasis egui/eframe, berjalan melalui Android `NativeActivity`.
+- `app/`: wadah APK Android dan manifest. Tidak ada Activity Kotlin/Java khusus yang diperlukan untuk UI.
+- `.github/workflows/android.yml`: menguji engine Rust, membangun native library untuk tiga ABI, lalu mengemas APK.
 
-| | |
-|---|---|
-| 👩👦 **Avatar anime** | cewek/cowok: 9 gaya rambut, 5 gaya mata (termasuk wink & sparkle), outfit (hoodie, seragam, gaun, jaket, kaos), aksesori (kacamata, jepit rambut, telinga kucing) |
-| 🖼️ **5 wallpaper prosedural** | Sunset, Ombak, Mandala, Malam Berbintang, Nebula (fBm noise + domain warping) |
-| 🔒 **Seed deterministik** | angka yang sama = gambar yang sama, bisa dibagikan/diulang |
-| 🎨 **Pemilih warna rambut** | 14 warna + acak |
-| 💾 **Simpan ke galeri** | tersimpan di `Pictures/AvatarStudio` |
-| 📤 **Bagikan** | langsung ke WhatsApp/IG/dll |
-| 🕘 **Riwayat** | thumbnail 24 gambar terakhir (ketuk = bagikan, tahan = hapus) |
-| ⚡ **Cepat & hemat baterai** | rendering perangkat lunak di Rust + supersampling 2x untuk antialias |
+## Fitur pada UI Rust
 
-## Struktur
+- Mode Avatar dan Wallpaper.
+- Pilihan karakter acak/cewek/cowok.
+- Pilihan warna rambut.
+- Lima wallpaper: Sunset, Ombak, Mandala, Malam Berbintang, dan Nebula.
+- Seed deterministik dan tombol seed acak.
+- Render gambar langsung di layar.
 
-```
-rust/                    Engine rendering (Rust → libengine.so via cargo-ndk)
-  src/lib.rs             Canvas 2D software rasterizer, RNG (splitmix64), value noise + fBm
-  src/avatar.rs          Renderer avatar chibi
-  src/wallpapers.rs      5 renderer wallpaper prosedural
-  src/jni.rs             JNI bridge → dipanggil dari Kotlin
-app/                     Aplikasi Android (Kotlin)
-  src/main/java/...      UI + simpan galeri + share + riwayat
-.github/workflows/       CI: build Rust untuk 3 arsitektur → Gradle → APK
-index.html               (bonus) versi web sederhana, aktifkan GitHub Pages
-```
+## Build melalui GitHub Actions
 
-## Build
+Workflow menjalankan:
 
-Butuh Rust + Android NDK + JDK 17. Cukup push — GitHub Actions akan:
+1. `cargo test --manifest-path rust/Cargo.toml` untuk pengujian mesin gambar.
+2. `cargo ndk` untuk membangun `libmain.so` bagi arm64-v8a, armeabi-v7a, dan x86_64.
+3. Gradle mengemas library Rust ke APK melalui Android NativeActivity.
+4. APK diunggah sebagai artifact bernama `AvatarStudio-Rust-debug-apk`.
 
-1. `cargo ndk` build `libengine.so` untuk `arm64-v8a`, `armeabi-v7a`, `x86_64`
-2. `./gradlew assembleDebug`
-3. Upload **APK** sebagai artifact + release
+## Catatan
 
-## Install di HP
+NativeActivity adalah Activity bawaan Android. UI aplikasi berjalan dari Rust/egui, sedangkan Android tetap menyediakan lifecycle dan sistem operasi. Build APK harus dinyatakan berhasil oleh GitHub Actions sebelum APK dianggap siap dipasang.
 
-1. Buka halaman **Actions** repo → pilih run terbaru → download **AvatarStudio-debug-apk**
-2. Buka APK-nya di HP → izinkan "install dari sumber tidak dikenal" → install
-3. Atau dari halaman **Releases** bila tersedia
-
-Minimal Android 10 (API 29).
+Fitur simpan ke galeri, bagikan, dan riwayat dari UI Kotlin sebelumnya belum dipindahkan ke UI Rust pada tahap migrasi ini.
