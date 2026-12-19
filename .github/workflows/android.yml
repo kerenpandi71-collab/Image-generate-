@@ -2,7 +2,7 @@ name: Android Build
 
 on:
   push:
-    branches: [main, "feat/rust-native-ui"]
+    branches: [main, "feat/rust-native-ui", "feat/local-diffusion-android"]
   pull_request:
   workflow_dispatch:
 
