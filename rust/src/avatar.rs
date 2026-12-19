@@ -804,6 +804,15 @@ fn anime_eye(cv: &mut Canvas, ctx: &Ctx, cx: f32, cy: f32, iris: Col, tilt: f32)
     // Iris berlapis dengan gradasi atas-bawah, pupil dan catchlight.
     fill_ellipse_l(cv, ctx, cx, cy + 5.0, 14.7, 19.0, shade(iris, -0.28));
     fill_ellipse_l(cv, ctx, cx, cy + 7.0, 12.0, 15.5, iris);
+    // Fine radial iris fibers and lower amber/bright ring add illustrated depth.
+    for ray in 0..12 {
+        let a = ray as f32 * std::f32::consts::TAU / 12.0;
+        let x0 = cx + a.cos() * 8.2;
+        let y0 = cy + 7.0 + a.sin() * 10.0;
+        let x1 = cx + a.cos() * 11.0;
+        let y1 = cy + 7.0 + a.sin() * 13.0;
+        stroke_l(cv, ctx, &[(x0, y0), (x1, y1)], 0.75, (shade(iris, 0.34) & 0x00FF_FFFF) | 0xAA00_0000);
+    }
     fill_ellipse_l(cv, ctx, cx, cy + 13.0, 10.0, 7.5, shade(iris, 0.32));
     fill_ellipse_l(cv, ctx, cx, cy + 6.0, 6.2, 12.5, 0xFF151522);
     fill_ellipse_l(cv, ctx, cx - 5.2, cy - 5.5, 5.5, 7.0, 0xFFFF_FFFF);
@@ -812,11 +821,15 @@ fn anime_eye(cv: &mut Canvas, ctx: &Ctx, cx: f32, cy: f32, iris: Col, tilt: f32)
     let top = quad((cx - 22.0, cy - 5.0), (cx, cy - 35.0 + tilt), (cx + 22.0, cy - 5.0), 20);
     stroke_l(cv, ctx, &top, 3.4, 0xFF30232F);
     stroke_l(cv, ctx, &quad((cx - 17.0, cy + 23.0), (cx, cy + 28.0), (cx + 17.0, cy + 23.0), 12), 1.0, 0x88734B5A);
-    for lash in 0..3 {
-        let side = if lash % 2 == 0 { -1.0 } else { 1.0 };
-        let x = cx + side * (16.0 + (lash / 2) as f32 * 2.0);
-        stroke_l(cv, ctx, &[(x, cy - 19.0), (x + side * 5.0, cy - 26.0)], 1.5, 0xFF30232F);
+    // Upper lashes fan outward; the lower lid remains soft and thin.
+    for lash in 0..4 {
+        let side = if lash < 2 { -1.0 } else { 1.0 };
+        let offset = (lash % 2) as f32 * 7.0;
+        let x = cx + side * (13.0 + offset);
+        let y = cy - 17.0 + (offset * 0.22);
+        stroke_l(cv, ctx, &[(x, y), (x + side * 5.5, y - 7.0)], 1.35, 0xFF30232F);
     }
+    stroke_l(cv, ctx, &quad((cx - 14.0, cy - 1.0), (cx, cy - 8.0), (cx + 14.0, cy - 1.0), 14), 1.0, 0x557A5368);
 }
 
 fn render_anime_scene(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_in: i64, prompt: &str) -> Canvas {
