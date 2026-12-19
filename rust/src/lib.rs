@@ -1,6 +1,7 @@
 //! Canvas kecil: raster 2D perangkat lunak + RNG deterministik + noise.
 //! Semua digambar dalam koordinat piksel, warna ARGB (0xAARRGGBB).
 
+pub mod ai;
 pub mod avatar;
 pub mod jni;
 pub mod wallpapers;
