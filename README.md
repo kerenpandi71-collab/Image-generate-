@@ -1,48 +1,33 @@
-# 🎨 Avatar Studio
+# Anime Illustration Studio — Rust Native
 
-Aplikasi **Android native** untuk menggambar avatar anime & wallpaper — **engine rendering ditulis 100% di Rust**, UI-nya Kotlin, dibangun otomatis oleh **GitHub Actions**.
+Generator ilustrasi anime 2D dan wallpaper prosedural untuk Android. **UI dan mesin gambar ditulis dengan Rust**, berjalan offline tanpa model AI, API key, server, atau koneksi internet.
 
-> Tanpa AI, tanpa server, tanpa API key. Semua gambar dihasilkan murni dari matematika (noise prosedural + rasterisator 2D yang ditulis sendiri di Rust).
+## Implementasi
 
-## Fitur
+- `rust/`: mesin raster 2D, RNG deterministik, renderer portrait anime, dan 5 wallpaper prosedural.
+- `rust-ui/`: UI native berbasis egui/eframe melalui Android `NativeActivity`.
+- `app/`: wadah APK Android dan manifest.
+- `.github/workflows/android.yml`: pengujian engine, kompilasi native library untuk tiga ABI, dan pengemasan APK.
 
-| | |
-|---|---|
-| 👩👦 **Avatar anime** | cewek/cowok: 9 gaya rambut, 5 gaya mata (termasuk wink & sparkle), outfit (hoodie, seragam, gaun, jaket, kaos), aksesori (kacamata, jepit rambut, telinga kucing) |
-| 🖼️ **5 wallpaper prosedural** | Sunset, Ombak, Mandala, Malam Berbintang, Nebula (fBm noise + domain warping) |
-| 🔒 **Seed deterministik** | angka yang sama = gambar yang sama, bisa dibagikan/diulang |
-| 🎨 **Pemilih warna rambut** | 14 warna + acak |
-| 💾 **Simpan ke galeri** | tersimpan di `Pictures/AvatarStudio` |
-| 📤 **Bagikan** | langsung ke WhatsApp/IG/dll |
-| 🕘 **Riwayat** | thumbnail 24 gambar terakhir (ketuk = bagikan, tahan = hapus) |
-| ⚡ **Cepat & hemat baterai** | rendering perangkat lunak di Rust + supersampling 2x untuk antialias |
+## Fitur yang sudah tersedia
 
-## Struktur
+- **Anime Portrait:** komposisi portrait dengan wajah berproporsi lebih ramping, mata anime berlapis, iris/pupil/catchlight, shading kulit, highlight rambut, beberapa lapisan poni, dan busana bahu/torso.
+- **Prompt tema lokal:** kata kunci seperti `sakura`, `sunset`, `cyberpunk neon`, `ocean`, `forest`, dan `night` memilih palet warna dan elemen latar secara lokal. Prompt bukan model text-to-image dan tidak dikirim ke internet.
+- Pilihan karakter acak/cewek/cowok dan warna rambut.
+- Lima wallpaper: Sunset, Ombak, Mandala, Malam Berbintang, dan Nebula.
+- Seed deterministik untuk mengulang hasil dan tombol seed acak.
+- Render 2x lalu downsample untuk garis dan kontur yang lebih halus.
+- Tes otomatis untuk ukuran output, determinisme seed, dan variasi prompt.
 
-```
-rust/                    Engine rendering (Rust → libengine.so via cargo-ndk)
-  src/lib.rs             Canvas 2D software rasterizer, RNG (splitmix64), value noise + fBm
-  src/avatar.rs          Renderer avatar chibi
-  src/wallpapers.rs      5 renderer wallpaper prosedural
-  src/jni.rs             JNI bridge → dipanggil dari Kotlin
-app/                     Aplikasi Android (Kotlin)
-  src/main/java/...      UI + simpan galeri + share + riwayat
-.github/workflows/       CI: build Rust untuk 3 arsitektur → Gradle → APK
-index.html               (bonus) versi web sederhana, aktifkan GitHub Pages
-```
+## Build melalui GitHub Actions
 
-## Build
+Workflow menjalankan:
 
-Butuh Rust + Android NDK + JDK 17. Cukup push — GitHub Actions akan:
+1. `cargo test --manifest-path rust/Cargo.toml`.
+2. `cargo ndk` untuk membangun `libmain.so` untuk ABI arm64-v8a (Android ARM 64-bit).
+3. Gradle mengemas library Rust ke APK melalui Android NativeActivity.
+4. APK diunggah sebagai artifact `AnimeIllustrationStudio-Rust-debug-apk`.
 
-1. `cargo ndk` build `libengine.so` untuk `arm64-v8a`, `armeabi-v7a`, `x86_64`
-2. `./gradlew assembleDebug`
-3. Upload **APK** sebagai artifact + release
+## Batasan saat ini
 
-## Install di HP
-
-1. Buka halaman **Actions** repo → pilih run terbaru → download **AvatarStudio-debug-apk**
-2. Buka APK-nya di HP → izinkan "install dari sumber tidak dikenal" → install
-3. Atau dari halaman **Releases** bila tersedia
-
-Minimal Android 10 (API 29).
+Generator ini adalah ilustrasi prosedural, bukan AI diffusion seperti Stable Diffusion. Prompt hanya memilih preset visual yang didukung. Fitur simpan ke galeri, bagikan, dan riwayat gambar belum tersedia di UI Rust.
