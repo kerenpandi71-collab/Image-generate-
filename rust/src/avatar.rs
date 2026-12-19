@@ -838,12 +838,24 @@ fn render_anime_scene(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_
         if rng.below(2) == 0 { "cewek" } else { "cowok" }
     } else if gender_in == 1 { "cewek" } else { "cowok" };
 
+    let lower = prompt.to_lowercase();
     let skin = *rng.pick(&SKINS);
-    let hc = if hair_color_in >= 0 { HAIRS[(hair_color_in as usize) % HAIRS.len()] } else { *rng.pick(&HAIRS) };
-    let iris = *rng.pick(&IRIS);
+    // Prompt tags act as a local semantic palette, not as a remote AI request.
+    let hc = if lower.contains("silver") || lower.contains("perak") || lower.contains("white hair") { 0xFFF0_F0F5 }
+        else if lower.contains("blue hair") || lower.contains("rambut biru") { 0xFF5A_A9E6 }
+        else if lower.contains("pink hair") || lower.contains("rambut pink") { 0xFFFF_8FAB }
+        else if lower.contains("purple hair") || lower.contains("rambut ungu") { 0xFFC7_7DFF }
+        else if lower.contains("red hair") || lower.contains("rambut merah") { 0xFFB8_3A45 }
+        else if hair_color_in >= 0 { HAIRS[(hair_color_in as usize) % HAIRS.len()] }
+        else { *rng.pick(&HAIRS) };
+    let iris = if lower.contains("blue eyes") || lower.contains("mata biru") { 0xFF45_BDEB }
+        else if lower.contains("red eyes") || lower.contains("mata merah") { 0xFFE9_4058 }
+        else if lower.contains("green eyes") || lower.contains("mata hijau") { 0xFF4E_CB83 }
+        else if lower.contains("gold eyes") || lower.contains("mata emas") { 0xFFFF_CB55 }
+        else if lower.contains("violet eyes") || lower.contains("mata ungu") { 0xFFB0_83FF }
+        else { *rng.pick(&IRIS) };
     let cloth_seed = *rng.pick(&CLOTHES);
     let hue = theme_hue(prompt, rng.range(0.0, 360.0));
-    let lower = prompt.to_lowercase();
     let dark_hair = shade(hc, -0.36);
     let hair_light = shade(hc, 0.36);
     let W = w.max(1) * 2;
@@ -867,9 +879,18 @@ fn render_anime_scene(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_
         ((252.0, 481.0), (249.0, 390.0)),
         ((261.0, 293.0), (255.0, 190.0)),
     ], 20);
-    fill_poly_l(&mut cv, &ctx, &long_left, hc);
-    fill_poly_l(&mut cv, &ctx, &long_right, hc);
-    if lower.contains("twin") || rng.below(5) == 0 {
+    let short_hair = lower.contains("short hair") || lower.contains("rambut pendek") || lower.contains("bob cut");
+    if !short_hair {
+        fill_poly_l(&mut cv, &ctx, &long_left, hc);
+        fill_poly_l(&mut cv, &ctx, &long_right, hc);
+    } else {
+        fill_ellipse_l(&mut cv, &ctx, 200.0, 174.0, 103.0, 88.0, hc);
+        let bob_left = quad_chain((116.0, 166.0), &[((94.0, 232.0), (121.0, 290.0)), ((143.0, 301.0), (150.0, 255.0))], 18);
+        let bob_right = quad_chain((284.0, 166.0), &[((306.0, 232.0), (279.0, 290.0)), ((257.0, 301.0), (250.0, 255.0))], 18);
+        fill_poly_l(&mut cv, &ctx, &bob_left, hc);
+        fill_poly_l(&mut cv, &ctx, &bob_right, hc);
+    }
+    if lower.contains("twin") || lower.contains("kuncir dua") || (!short_hair && rng.below(5) == 0) {
         let left_tail = quad_chain((116.0, 152.0), &[
             ((49.0, 172.0), (45.0, 263.0)),
             ((53.0, 328.0), (83.0, 338.0)),
@@ -888,8 +909,12 @@ fn render_anime_scene(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_
 
     // Busana portrait: bahu lebar, torso lebih panjang, dan garis kain berlapis.
     let cloth = if lower.contains("cyber") || lower.contains("neon") { hsl(hue + 35.0, 58.0, 0.25) }
-        else if lower.contains("school") || lower.contains("sekolah") { hsl(224.0, 40.0, 0.28) }
-        else if lower.contains("fantasy") || lower.contains("fantasi") { hsl(hue + 10.0, 48.0, 0.31) }
+        else if lower.contains("school") || lower.contains("sekolah") || lower.contains("seragam") { hsl(224.0, 40.0, 0.28) }
+        else if lower.contains("fantasy") || lower.contains("fantasi") || lower.contains("royal") { hsl(hue + 10.0, 48.0, 0.31) }
+        else if lower.contains("black outfit") || lower.contains("baju hitam") { 0xFF20202B }
+        else if lower.contains("white outfit") || lower.contains("baju putih") { 0xFFE9EAF2 }
+        else if lower.contains("red outfit") || lower.contains("baju merah") { 0xFFB8324B }
+        else if lower.contains("blue outfit") || lower.contains("baju biru") { 0xFF315C9A }
         else { cloth_seed };
     let cloth_dark = shade(cloth, -0.34);
     let cloth_light = shade(cloth, 0.28);
@@ -1016,6 +1041,49 @@ fn render_anime_scene(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_
         stroke_l(&mut cv, &ctx, &[(228.0, 450.0), (260.0, 450.0), (289.0, 465.0)], 2.4, hsl(316.0, 100.0, 0.72));
     }
     fill_ellipse_l(&mut cv, &ctx, 286.0, 166.0, 5.0, 5.0, 0xFFFF_E2A9);
+
+    // Prompt-controlled accessories and weather effects; all are deterministic from the seed.
+    if lower.contains("crown") || lower.contains("mahkota") || lower.contains("princess") {
+        let crown = vec![(142.0, 106.0), (151.0, 69.0), (174.0, 91.0), (200.0, 55.0),
+            (226.0, 91.0), (249.0, 69.0), (258.0, 106.0)];
+        stroke_l(&mut cv, &ctx, &crown, 3.2, 0xFFFF_DB78);
+        fill_ellipse_l(&mut cv, &ctx, 200.0, 80.0, 5.0, 5.0, 0xFFFF_668A);
+    }
+    if lower.contains("ribbon") || lower.contains("pita") {
+        fill_poly_l(&mut cv, &ctx, &[(258.0, 120.0), (293.0, 103.0), (282.0, 139.0)], 0xFFFF_6F9D);
+        fill_poly_l(&mut cv, &ctx, &[(258.0, 120.0), (230.0, 103.0), (238.0, 139.0)], 0xFFFF_8FB4);
+        fill_ellipse_l(&mut cv, &ctx, 258.0, 120.0, 7.0, 7.0, 0xFFFF_D5E4);
+    }
+    if lower.contains("headphone") || lower.contains("headset") {
+        stroke_l(&mut cv, &ctx, &quad((111.0, 190.0), (200.0, 54.0), (289.0, 190.0), 28), 7.0, 0xFF343849);
+        fill_ellipse_l(&mut cv, &ctx, 111.0, 190.0, 11.0, 18.0, 0xFF65728E);
+        fill_ellipse_l(&mut cv, &ctx, 289.0, 190.0, 11.0, 18.0, 0xFF65728E);
+    }
+    if lower.contains("snow") || lower.contains("salju") {
+        for _ in 0..58 {
+            let x = rng.range(5.0, 395.0);
+            let y = rng.range(5.0, 515.0);
+            let r = rng.range(1.2, 3.8);
+            fill_ellipse_l(&mut cv, &ctx, x, y, r, r, 0xDDF8_FCFF);
+            stroke_l(&mut cv, &ctx, &[(x-r*2.0,y),(x+r*2.0,y)], 0.55, 0x99FF_FFFF);
+            stroke_l(&mut cv, &ctx, &[(x,y-r*2.0),(x,y+r*2.0)], 0.55, 0x99FF_FFFF);
+        }
+    } else if lower.contains("rain") || lower.contains("hujan") {
+        for _ in 0..110 {
+            let x = rng.range(0.0, 400.0);
+            let y = rng.range(0.0, 520.0);
+            stroke_l(&mut cv, &ctx, &[(x,y),(x-5.0,y+13.0)], 0.7, 0x668DDCFF);
+        }
+    }
+    if lower.contains("cinematic") || lower.contains("film") {
+        // Vignette ringan di tepi untuk komposisi poster yang lebih sinematik.
+        for edge in 0..12 {
+            let alpha = (3 + edge * 2) as u32;
+            let shade_col = 0x0000_0000 | (alpha << 24);
+            fill_rect_l(&mut cv, &ctx, edge as f32 * 4.0, 0.0, 4.0, 520.0, shade_col);
+            fill_rect_l(&mut cv, &ctx, 396.0 - edge as f32 * 4.0, 0.0, 4.0, 520.0, shade_col);
+        }
+    }
     let _ = gender;
     cv.downsample2()
 }
