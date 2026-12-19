@@ -917,19 +917,33 @@ fn render_anime_scene(w: usize, h: usize, seed: u64, gender_in: i64, hair_color_
     // Leher, telinga, dan wajah dengan rahang yang lebih ramping.
     fill_poly_l(&mut cv, &ctx, &[(180.0, 286.0), (220.0, 286.0), (224.0, 382.0), (176.0, 382.0)], shade(skin, -0.20));
     fill_poly_l(&mut cv, &ctx, &[(187.0, 294.0), (213.0, 294.0), (214.0, 359.0), (186.0, 359.0)], skin);
-    fill_ellipse_l(&mut cv, &ctx, 126.0, 226.0, 14.0, 23.0, shade(skin, -0.08));
-    fill_ellipse_l(&mut cv, &ctx, 274.0, 226.0, 14.0, 23.0, shade(skin, -0.08));
-    fill_ellipse_l(&mut cv, &ctx, 200.0, 220.0, 75.0, 98.0, skin);
-    fill_ellipse_l(&mut cv, &ctx, 183.0, 271.0, 35.0, 26.0, (shade(skin, -0.12) & 0x00FF_FFFF) | 0x3300_0000);
-    fill_ellipse_l(&mut cv, &ctx, 217.0, 271.0, 35.0, 26.0, (shade(skin, -0.12) & 0x00FF_FFFF) | 0x3300_0000);
-
-    // Highlight dan garis kontur wajah.
-    fill_ellipse_l(&mut cv, &ctx, 169.0, 185.0, 20.0, 42.0, (shade(skin, 0.42) & 0x00FF_FFFF) | 0x2600_0000);
-    fill_ellipse_l(&mut cv, &ctx, 200.0, 295.0, 31.0, 10.0, (shade(skin, -0.22) & 0x00FF_FFFF) | 0x2500_0000);
-    let face_edge = ellipse_pts(200.0, 220.0, 74.0, 97.0, 0.0, 72);
-    stroke_l(&mut cv, &ctx, &face_edge, 1.3, (shade(skin, -0.28) & 0x00FF_FFFF) | 0x5500_0000);
-    fill_ellipse_l(&mut cv, &ctx, 151.0, 258.0, 15.0, 7.0, 0x36FF_809E);
-    fill_ellipse_l(&mut cv, &ctx, 249.0, 258.0, 15.0, 7.0, 0x36FF_809E);
+    fill_ellipse_l(&mut cv, &ctx, 126.0, 222.0, 13.0, 21.0, shade(skin, -0.08));
+    fill_ellipse_l(&mut cv, &ctx, 274.0, 222.0, 13.0, 21.0, shade(skin, -0.08));
+    // Rahang meruncing dan dagu lebih panjang: mengurangi kesan kepala-bulat/chibi.
+    let face = quad_chain((200.0, 116.0), &[
+        ((263.0, 126.0), (272.0, 194.0)),
+        ((276.0, 253.0), (246.0, 286.0)),
+        ((224.0, 311.0), (200.0, 314.0)),
+        ((176.0, 311.0), (154.0, 286.0)),
+        ((124.0, 253.0), (128.0, 194.0)),
+        ((137.0, 126.0), (200.0, 116.0)),
+    ], 22);
+    fill_poly_l(&mut cv, &ctx, &face, skin);
+    // Volume kulit: highlight dahi, bayangan pelipis, hidung dan bawah rahang.
+    fill_ellipse_l(&mut cv, &ctx, 170.0, 169.0, 19.0, 48.0, (shade(skin, 0.48) & 0x00FF_FFFF) | 0x2600_0000);
+    fill_ellipse_l(&mut cv, &ctx, 137.0, 222.0, 10.0, 42.0, (shade(skin, -0.22) & 0x00FF_FFFF) | 0x2500_0000);
+    fill_ellipse_l(&mut cv, &ctx, 263.0, 222.0, 10.0, 42.0, (shade(skin, -0.18) & 0x00FF_FFFF) | 0x2200_0000);
+    fill_ellipse_l(&mut cv, &ctx, 200.0, 294.0, 31.0, 9.0, (shade(skin, -0.24) & 0x00FF_FFFF) | 0x2800_0000);
+    let face_edge = quad_chain((145.0, 151.0), &[
+        ((118.0, 222.0), (151.0, 279.0)),
+        ((176.0, 310.0), (200.0, 312.0)),
+        ((224.0, 310.0), (249.0, 279.0)),
+        ((282.0, 222.0), (255.0, 151.0)),
+    ], 18);
+    stroke_l(&mut cv, &ctx, &face_edge, 1.1, (shade(skin, -0.28) & 0x00FF_FFFF) | 0x4400_0000);
+    fill_ellipse_l(&mut cv, &ctx, 151.0, 260.0, 15.0, 7.0, 0x40FF_809E);
+    fill_ellipse_l(&mut cv, &ctx, 249.0, 260.0, 15.0, 7.0, 0x40FF_809E);
+    fill_ellipse_l(&mut cv, &ctx, 200.0, 188.0, 34.0, 10.0, (shade(skin, 0.35) & 0x00FF_FFFF) | 0x1800_0000);
 
     // Mata anime besar tetapi ditempatkan dalam proporsi wajah portrait.
     stroke_l(&mut cv, &ctx, &quad((145.0, 188.0), (168.0, 179.0), (190.0, 188.0), 16), 2.5, dark_hair);
